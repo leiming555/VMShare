@@ -11,6 +11,7 @@ class QLocalSocket; // 提前声明 QLocalSocket，表示后面会用到本地�
 class QProcess; // 提前声明 QProcess，表示后面会用到进程管理类。
 class QProgressBar; // 提前声明 QProgressBar，表示后面会用到进度条类。
 class QPushButton; // 提前声明 QPushButton，表示后面会用到按钮类。
+class QSlider; // 提前声明 QSlider，表示后面会用到滑块控件类。
 class QStackedWidget; // 提前声明 QStackedWidget，表示后面会用到页面切换容器。
 class QTextEdit; // 提前声明 QTextEdit，表示后面会用到多行文本框类。
 class QTimer; // 提前声明 QTimer，表示后面会用到时钟刷新定时器。
@@ -24,7 +25,10 @@ public: // 下面是外部可以访问的成员。
 private: // 下面是类内部使用的成员。
     void showHomePage(); // 切换到类似 iPad 的主屏页面。
     void showStatsPage(); // 切换到文件统计应用页面。
+    void showSettingsPage(); // 切换到设置应用页面。
     void updateClock(); // 更新顶部状态栏时间。
+    void loadBrightness(); // 从系统读取当前屏幕亮度。
+    void applyBrightness(int value); // 把滑块亮度值写入系统亮度文件。
     void chooseInputFile(); // 选择需要统计的文本文件。
     void startWorkerProcess(); // 启动工作子进程的函数。
     void stopWorkerProcess(); // 停止工作子进程的函数。
@@ -38,14 +42,20 @@ private: // 下面是类内部使用的成员。
     QProgressBar *progressBar; // 指向任务进度条的指针。
     QTextEdit *logEdit; // 指向日志显示框的指针。
     QPushButton *backButton; // 指向应用页返回主屏按钮的指针。
+    QPushButton *settingsBackButton; // 指向设置页返回主屏按钮的指针。
     QPushButton *chooseButton; // 指向“选择文件”按钮的指针。
     QPushButton *startButton; // 指向“开始统计”按钮的指针。
     QPushButton *stopButton; // 指向“取消任务”按钮的指针。
+    QSlider *brightnessSlider; // 指向屏幕亮度滑块的指针。
+    QLabel *brightnessValueLabel; // 指向亮度百分比显示标签的指针。
+    QLabel *brightnessStatusLabel; // 指向亮度设置状态提示标签的指针。
     QStackedWidget *pageStack; // 指向主屏和应用页切换容器的指针。
     QTimer *clockTimer; // 指向顶部时钟刷新定时器的指针。
     QProcess *workerProcess; // 指向工作子进程管理对象的指针。
     QLocalServer *localServer; // 指向主进程本地通信服务的指针。
     QLocalSocket *workerSocket; // 指向工作子进程通信连接的指针。
+    QString brightnessPath; // 保存 Linux 背光亮度文件路径。
+    int maxBrightnessValue; // 保存 Linux 背光最大亮度值。
     QString socketBuffer; // 保存套接字尚未拼成完整一行的残留数据。
     QString serverName; // 保存本次任务使用的本地通信服务名。
 }; // MainWindow 类定义结束。
