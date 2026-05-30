@@ -284,6 +284,7 @@ Makefile: ../untitled.pro ../../../Qt/6.10.2/mingw_64/mkspecs/win32-g++/qmake.co
 		../../../Qt/6.10.2/mingw_64/mkspecs/features/qt_config.prf \
 		../../../Qt/6.10.2/mingw_64/mkspecs/win32-g++/qmake.conf \
 		../../../Qt/6.10.2/mingw_64/mkspecs/features/spec_post.prf \
+		.qmake.stash \
 		../../../Qt/6.10.2/mingw_64/mkspecs/features/exclusive_builds.prf \
 		../../../Qt/6.10.2/mingw_64/mkspecs/features/toolchain.prf \
 		../../../Qt/6.10.2/mingw_64/mkspecs/features/default_pre.prf \
@@ -310,9 +311,9 @@ Makefile: ../untitled.pro ../../../Qt/6.10.2/mingw_64/mkspecs/win32-g++/qmake.co
 		../untitled.pro \
 		../../../Qt/6.10.2/mingw_64/lib/Qt6Widgets.prl \
 		../../../Qt/6.10.2/mingw_64/lib/Qt6Gui.prl \
+		../../../Qt/6.10.2/mingw_64/lib/Qt6Network.prl \
 		../../../Qt/6.10.2/mingw_64/lib/Qt6Core.prl \
 		../../../Qt/6.10.2/mingw_64/lib/Qt6EntryPoint.prl \
-		.qmake.stash \
 		../../../Qt/6.10.2/mingw_64/mkspecs/features/build_pass.prf
 	$(QMAKE) -o Makefile ..\untitled.pro
 ../../../Qt/6.10.2/mingw_64/mkspecs/features/spec_pre.prf:
@@ -529,6 +530,7 @@ Makefile: ../untitled.pro ../../../Qt/6.10.2/mingw_64/mkspecs/win32-g++/qmake.co
 ../../../Qt/6.10.2/mingw_64/mkspecs/features/qt_config.prf:
 ../../../Qt/6.10.2/mingw_64/mkspecs/win32-g++/qmake.conf:
 ../../../Qt/6.10.2/mingw_64/mkspecs/features/spec_post.prf:
+.qmake.stash:
 ../../../Qt/6.10.2/mingw_64/mkspecs/features/exclusive_builds.prf:
 ../../../Qt/6.10.2/mingw_64/mkspecs/features/toolchain.prf:
 ../../../Qt/6.10.2/mingw_64/mkspecs/features/default_pre.prf:
@@ -555,9 +557,9 @@ Makefile: ../untitled.pro ../../../Qt/6.10.2/mingw_64/mkspecs/win32-g++/qmake.co
 ../untitled.pro:
 ../../../Qt/6.10.2/mingw_64/lib/Qt6Widgets.prl:
 ../../../Qt/6.10.2/mingw_64/lib/Qt6Gui.prl:
+../../../Qt/6.10.2/mingw_64/lib/Qt6Network.prl:
 ../../../Qt/6.10.2/mingw_64/lib/Qt6Core.prl:
 ../../../Qt/6.10.2/mingw_64/lib/Qt6EntryPoint.prl:
-.qmake.stash:
 ../../../Qt/6.10.2/mingw_64/mkspecs/features/build_pass.prf:
 qmake: FORCE
 	@$(QMAKE) -o Makefile ..\untitled.pro
