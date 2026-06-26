@@ -48,6 +48,12 @@ private: // 下面是类内部使用的成员。
     void acceptWorkerConnection(); // 接收工作子进程通信连接的函数。
     void readWorkerOutput(); // 读取工作子进程通信消息的函数。
     void handleWorkerLine(const QString &line); // 处理工作子进程单行消息的函数。
+    void initHomePage(QWidget *homePage); // 初始化 iPad 主屏页面 UI 和信号连接。
+    void initStatsPage(QWidget *statsPage); // 初始化文件统计应用页面 UI 和信号连接。
+    void initCameraPage(QWidget *cameraPage); // 初始化相机应用页面 UI 和信号连接。
+    void initSettingsPage(QWidget *settingsPage); // 初始化设置应用页面 UI 和信号连接。
+    void initGamePage(QWidget *gamePage); // 初始化小游戏应用页面 UI 和信号连接。
+    void initLockPage(QWidget *lockPage); // 初始化桌面锁屏页面 UI 和信号连接。
     QLabel *timeLabel; // 指向顶部时间标签的指针。
     QLabel *statusLabel; // 指向状态文字标签的指针。
     QLabel *resultLabel; // 指向统计结果标签的指针。

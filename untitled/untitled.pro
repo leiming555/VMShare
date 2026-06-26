@@ -25,10 +25,20 @@ DEFINES += QT_DEPRECATED_WARNINGS
 
 SOURCES += \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    pages/mainwindow_home.cpp \
+    pages/mainwindow_stats.cpp \
+    pages/mainwindow_camera.cpp \
+    pages/mainwindow_settings.cpp \
+    pages/mainwindow_game.cpp \
+    pages/mainwindow_lock.cpp \
+    processes/camera_process.cpp \
+    processes/worker_process.cpp
 
 HEADERS += \
-    mainwindow.h
+    mainwindow.h \
+    processes/camera_process.h \
+    processes/worker_process.h
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

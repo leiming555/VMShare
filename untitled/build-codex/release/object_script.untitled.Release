@@ -1,0 +1,10 @@
+release/main.o
+release/mainwindow.o
+release/mainwindow_home.o
+release/mainwindow_stats.o
+release/mainwindow_camera.o
+release/mainwindow_settings.o
+release/mainwindow_game.o
+release/mainwindow_lock.o
+release/camera_process.o
+release/worker_process.o

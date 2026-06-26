@@ -1,0 +1,10 @@
+debug/main.o
+debug/mainwindow.o
+debug/mainwindow_home.o
+debug/mainwindow_stats.o
+debug/mainwindow_camera.o
+debug/mainwindow_settings.o
+debug/mainwindow_game.o
+debug/mainwindow_lock.o
+debug/camera_process.o
+debug/worker_process.o
