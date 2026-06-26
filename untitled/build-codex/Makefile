@@ -309,6 +309,8 @@ Makefile: ../untitled.pro ../../../Qt/6.10.2/mingw_64/mkspecs/win32-g++/qmake.co
 		../../../Qt/6.10.2/mingw_64/mkspecs/features/yacc.prf \
 		../../../Qt/6.10.2/mingw_64/mkspecs/features/lex.prf \
 		../untitled.pro \
+		../../../Qt/6.10.2/mingw_64/lib/Qt6MultimediaWidgets.prl \
+		../../../Qt/6.10.2/mingw_64/lib/Qt6Multimedia.prl \
 		../../../Qt/6.10.2/mingw_64/lib/Qt6Widgets.prl \
 		../../../Qt/6.10.2/mingw_64/lib/Qt6Gui.prl \
 		../../../Qt/6.10.2/mingw_64/lib/Qt6Network.prl \
@@ -555,6 +557,8 @@ Makefile: ../untitled.pro ../../../Qt/6.10.2/mingw_64/mkspecs/win32-g++/qmake.co
 ../../../Qt/6.10.2/mingw_64/mkspecs/features/yacc.prf:
 ../../../Qt/6.10.2/mingw_64/mkspecs/features/lex.prf:
 ../untitled.pro:
+../../../Qt/6.10.2/mingw_64/lib/Qt6MultimediaWidgets.prl:
+../../../Qt/6.10.2/mingw_64/lib/Qt6Multimedia.prl:
 ../../../Qt/6.10.2/mingw_64/lib/Qt6Widgets.prl:
 ../../../Qt/6.10.2/mingw_64/lib/Qt6Gui.prl:
 ../../../Qt/6.10.2/mingw_64/lib/Qt6Network.prl:
