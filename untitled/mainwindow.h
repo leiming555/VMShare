@@ -1,8 +1,8 @@
 #ifndef MAINWINDOW_H // 如果还没有定义 MAINWINDOW_H，就继续编译这个头文件。
 #define MAINWINDOW_H // 定义 MAINWINDOW_H，防止这个头文件被重复包含。
-
 #include <QMainWindow> // 引入 Qt 主窗口基类。
 #include <QString> // 引入 Qt 字符串类。
+#include <QTimer> // 引入 Qt 定时器类，用来声明 KEY0 和 LED 轮询定时器。
 #include <QVector> // 引入 Qt 动态数组类，用来保存小游戏格子按钮。
 
 class QLabel; // 提前声明 QLabel，表示后面会用到文本标签类。
@@ -22,6 +22,9 @@ class MainWindow : public QMainWindow // 定义 MainWindow 类，并继承 Qt �
 public: // 下面是外部可以访问的成员。
     MainWindow(QWidget *parent = nullptr); // 构造函数，用来创建主窗口，parent 默认没有父窗口。
     ~MainWindow(); // 析构函数，用来在主窗口销毁时释放相关资源。
+
+private slots: // 下面是 Qt 信号可以连接到的内部槽函数。
+    void updateKeyLedState(); // 定时读取 KEY0 状态，并根据按键状态控制 LED。
 
 private: // 下面是类内部使用的成员。
     void showHomePage(); // 切换到类似 iPad 的主屏页面。
@@ -48,12 +51,20 @@ private: // 下面是类内部使用的成员。
     void acceptWorkerConnection(); // 接收工作子进程通信连接的函数。
     void readWorkerOutput(); // 读取工作子进程通信消息的函数。
     void handleWorkerLine(const QString &line); // 处理工作子进程单行消息的函数。
+    void toggleLedState(); // 手动切换 LED 开关状态。
     void initHomePage(QWidget *homePage); // 初始化 iPad 主屏页面 UI 和信号连接。
     void initStatsPage(QWidget *statsPage); // 初始化文件统计应用页面 UI 和信号连接。
     void initCameraPage(QWidget *cameraPage); // 初始化相机应用页面 UI 和信号连接。
     void initSettingsPage(QWidget *settingsPage); // 初始化设置应用页面 UI 和信号连接。
     void initGamePage(QWidget *gamePage); // 初始化小游戏应用页面 UI 和信号连接。
     void initLockPage(QWidget *lockPage); // 初始化桌面锁屏页面 UI 和信号连接。
+    QTimer *keyLedTimer; // 指向 KEY0 和 LED 轮询定时器的指针。
+    QPushButton *ledControlButton; // 指向主屏 LED 控制按钮的指针。
+    bool lastKeyPressed; // 保存上一次 KEY0 是否按下的状态，避免重复写 LED。
+    bool ledOn; // 保存主屏 LED 控制按钮当前认为的 LED 开关状态。
+    bool writeKeyLedDevice(const QByteArray &data); // 向 /dev/keyled 写入 LED 控制数据。
+    QByteArray readKeyLedDevice(); // 从 /dev/keyled 读取 KEY0 当前状态。
+
     QLabel *timeLabel; // 指向顶部时间标签的指针。
     QLabel *statusLabel; // 指向状态文字标签的指针。
     QLabel *resultLabel; // 指向统计结果标签的指针。

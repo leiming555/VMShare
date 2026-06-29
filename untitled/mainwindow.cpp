@@ -1,6 +1,8 @@
 #include "mainwindow.h" // 引入 MainWindow 类声明。
 #include <QCoreApplication> // 引入应用程序路径相关功能。
 #include <QDateTime> // 引入日期时间类，用来显示顶部时间。
+#include <QDebug> // 引入调试输出类，用来打印 /dev/keyled 读写失败信息。
+#include <QFile> // 引入文件类，用来判断 /dev/keyled 设备节点是否存在。
 #include <QFrame> // 引入框架控件类，用来制作 iPad 风格区域。
 #include <QHBoxLayout> // 引入水平布局类。
 #include <QLabel> // 引入文本标签控件。
@@ -18,8 +20,18 @@
 #include <QVBoxLayout> // 引入垂直布局类。
 #include <QWidget> // 引入基础窗口控件类。
 
+#ifdef Q_OS_LINUX // 如果当前编译目标是 Linux，就启用 POSIX 非阻塞设备访问。
+#include <cerrno> // 引入 errno 错误码，用来判断非阻塞读写失败原因。
+#include <fcntl.h> // 引入 open 函数和 O_NONBLOCK 标志，用来非阻塞打开 /dev/keyled。
+#include <unistd.h> // 引入 read、write、close 函数，用来访问 /dev/keyled。
+#endif // Linux 非阻塞设备访问头文件引入结束。
+
 MainWindow::MainWindow(QWidget *parent) // 定义 MainWindow 构造函数，parent 是父窗口指针。
     : QMainWindow(parent), // 调用 QMainWindow 的构造函数。
+      keyLedTimer(nullptr), // 初始化 KEY0 和 LED 轮询定时器指针为空。
+      ledControlButton(nullptr), // 初始化主屏 LED 控制按钮指针为空。
+      lastKeyPressed(false), // 初始化上一次 KEY0 按下状态为未按下。
+      ledOn(false), // 初始化 LED 控制状态为关闭。
       timeLabel(nullptr), // 初始化顶部时间标签指针为空。
       statusLabel(nullptr), // 初始化状态标签指针为空。
       resultLabel(nullptr), // 初始化结果标签指针为空。
@@ -104,6 +116,9 @@ MainWindow::MainWindow(QWidget *parent) // 定义 MainWindow 构造函数，pare
     localServer = new QLocalServer(this); // 创建本地通信服务对象。
     clockTimer = new QTimer(this); // 创建顶部时钟刷新定时器。
     gameTimer = new QTimer(this); // 创建小游戏倒计时定时器。
+    keyLedTimer = new QTimer(this); // 创建 KEY0 和 LED 轮询定时器。
+    lastKeyPressed = false; // 重置 KEY0 上一次按下状态为未按下。
+    ledOn = false; // 重置主屏 LED 控制状态为关闭。
 
     // ========== 全局样式和对象名 ==========
     centralWidget->setObjectName(QStringLiteral("wallpaper")); // 给中心控件设置对象名。
@@ -165,6 +180,7 @@ MainWindow::MainWindow(QWidget *parent) // 定义 MainWindow 构造函数，pare
     connect(lockTopButton, &QPushButton::clicked, this, &MainWindow::showLockPage); // 点击顶部锁屏按钮时进入锁屏页面。
     connect(clockTimer, &QTimer::timeout, this, &MainWindow::updateClock); // 定时器超时时刷新顶部时间。
     connect(gameTimer, &QTimer::timeout, this, &MainWindow::updateGameCountdown); // 小游戏定时器超时时更新倒计时。
+    connect(keyLedTimer, &QTimer::timeout, this, &MainWindow::updateKeyLedState); // KEY0 和 LED 定时器超时时读取按键状态并控制 LED。
     connect(localServer, &QLocalServer::newConnection, this, &MainWindow::acceptWorkerConnection); // 子进程连上本地服务时接收通信连接。
 
     // 工作子进程信号连接
@@ -274,8 +290,10 @@ MainWindow::MainWindow(QWidget *parent) // 定义 MainWindow 构造函数，pare
     // ========== 初始状态 ==========
     updateClock(); // 立即刷新一次顶部时间。
     loadBrightness(); // 程序启动时读取当前屏幕亮度。
-    cameraStatusLabel->setText(QString::fromUtf8("点击\"启动相机\"会打开独立相机子进程。")); // 提示用户相机现在由独立子进程负责。
+    cameraStatusLabel->setText(QString::fromUtf8("点击“启动相机”会打开独立相机子进程。")); // 提示用户相机现在由独立子进程负责。
     clockTimer->start(1000); // 每 1 秒刷新一次顶部时间。
+    keyLedTimer->stop(); // 暂停 KEY0 和 LED 轮询，避免 /dev/keyled 驱动阻塞主界面线程。
+    qDebug() << "key LED polling disabled to keep UI responsive"; // 打印提示，说明当前版本先保证界面响应。
     showHomePage(); // 程序启动后默认显示 iPad 主屏。
 }
 
@@ -344,3 +362,78 @@ void MainWindow::updateClock() // 定义更新顶部时间的函数。
         lockDateLabel->setText(QDateTime::currentDateTime().toString(QStringLiteral("MM月dd日 dddd"))); // 把当前日期同步显示到锁屏页。
     }
 }
+
+void MainWindow::toggleLedState() // 定义手动切换 LED 开关状态的函数。
+{ // toggleLedState 函数体开始。
+    const bool nextLedOn = !ledOn; // 计算点击后 LED 应该切换到的新状态。
+    const QByteArray data = nextLedOn ? QByteArray("1") : QByteArray("0"); // 根据新状态生成写入 /dev/keyled 的控制数据。
+    if (!writeKeyLedDevice(data)) { // 如果写入 /dev/keyled 失败。
+        qDebug() << "manual LED toggle failed"; // 打印 LED 手动切换失败提示。
+        return; // 直接返回，避免界面显示和实际设备状态不一致。
+    } // LED 写入失败判断结束。
+    ledOn = nextLedOn; // 写入成功后保存新的 LED 状态。
+    if (ledControlButton != nullptr) { // 如果主屏 LED 控制按钮已经创建。
+        ledControlButton->setText(ledOn ? QString::fromUtf8("LED\n打开") : QString::fromUtf8("LED\n关闭")); // 根据 LED 状态更新按钮文字。
+    } // LED 控制按钮存在判断结束。
+    qDebug() << (ledOn ? "manual LED on" : "manual LED off"); // 打印 LED 手动切换后的状态。
+} // toggleLedState 函数体结束。
+
+bool MainWindow::writeKeyLedDevice(const QByteArray &data) // 定义向 /dev/keyled 写入 LED 控制数据的函数。
+{ // writeKeyLedDevice 函数体开始。
+#ifdef Q_OS_LINUX // 如果当前运行在 Linux 目标板环境。
+    const int fd = ::open("/dev/keyled", O_WRONLY | O_NONBLOCK); // 以非阻塞只写方式打开 KEY0 和 LED 设备节点。
+    if (fd < 0) { // 如果打开设备节点失败。
+        qDebug() << "open /dev/keyled for write failed, errno:" << errno; // 打印打开设备节点失败的 errno。
+        return false; // 返回 false，表示写入设备失败。
+    } // 打开设备节点失败判断结束。
+    const ssize_t written = ::write(fd, data.constData(), size_t(data.size())); // 把 LED 控制数据非阻塞写入 /dev/keyled。
+    ::close(fd); // 关闭 KEY0 和 LED 设备节点文件描述符。
+    if (written != data.size()) { // 如果实际写入长度和期望长度不一致。
+        qDebug() << "write /dev/keyled failed, errno:" << errno; // 打印写入设备节点失败的 errno。
+        return false; // 返回 false，表示写入设备失败。
+    } // 写入长度判断结束。
+    return true; // 返回 true，表示写入流程完成。
+#else // 如果当前不是 Linux 目标板环境。
+    Q_UNUSED(data); // 标记 data 在非 Linux 平台未使用，避免编译器警告。
+    return false; // 返回 false，表示当前平台没有 /dev/keyled。
+#endif // /dev/keyled 写入平台判断结束。
+} // writeKeyLedDevice 函数体结束。
+
+QByteArray MainWindow::readKeyLedDevice() // 定义从 /dev/keyled 读取 KEY0 当前状态的函数。
+{ // readKeyLedDevice 函数体开始。
+#ifdef Q_OS_LINUX // 如果当前运行在 Linux 目标板环境。
+    const int fd = ::open("/dev/keyled", O_RDONLY | O_NONBLOCK); // 以非阻塞只读方式打开 KEY0 和 LED 设备节点。
+    if (fd < 0) { // 如果打开设备节点失败。
+        qDebug() << "open /dev/keyled for read failed, errno:" << errno; // 打印打开设备节点失败的 errno。
+        return QByteArray(); // 返回空字节数组，表示读取设备失败。
+    } // 打开设备节点失败判断结束。
+    char buffer[16] = {0}; // 创建小缓冲区，用来接收 KEY0 状态文本。
+    const ssize_t bytesRead = ::read(fd, buffer, sizeof(buffer) - 1); // 非阻塞读取 KEY0 当前状态。
+    ::close(fd); // 关闭 KEY0 和 LED 设备节点文件描述符。
+    if (bytesRead <= 0) { // 如果没有读到有效数据。
+        return QByteArray(); // 返回空字节数组，避免阻塞或错误影响界面。
+    } // 读取结果为空判断结束。
+    return QByteArray(buffer, int(bytesRead)).trimmed(); // 返回去掉首尾空白后的 KEY0 状态数据。
+#else // 如果当前不是 Linux 目标板环境。
+    return QByteArray(); // 返回空字节数组，表示当前平台没有 /dev/keyled。
+#endif // /dev/keyled 读取平台判断结束。
+} // readKeyLedDevice 函数体结束。
+
+void MainWindow::updateKeyLedState() // 定义定时同步 KEY0 和 LED 状态的函数。
+{ // updateKeyLedState 函数体开始。
+    QByteArray keyState = readKeyLedDevice(); // 从 /dev/keyled 读取 KEY0 当前状态。
+    if (keyState.isEmpty()) { // 如果读取结果为空，说明设备暂时不可用或读取失败。
+        return; // 直接返回，避免把无效状态写回 LED。
+    } // 空状态判断结束。
+    bool keyPressed = (keyState == "1"); // 把设备返回的 "1" 解释为 KEY0 已按下。
+    if (keyPressed != lastKeyPressed) { // 如果当前按键状态和上一次记录不同。
+        lastKeyPressed = keyPressed; // 更新上一次按键状态记录。
+        if (keyPressed) { // 如果 KEY0 当前处于按下状态。
+            qDebug() << "KEY0 pressed, LED on"; // 打印 KEY0 按下并点亮 LED 的调试信息。
+            writeKeyLedDevice("1"); // 向 /dev/keyled 写入 1，让 LED 点亮。
+        } else { // 如果 KEY0 当前处于松开状态。
+            qDebug() << "KEY0 released, LED off"; // 打印 KEY0 松开并关闭 LED 的调试信息。
+            writeKeyLedDevice("0"); // 向 /dev/keyled 写入 0，让 LED 熄灭。
+        } // KEY0 按下状态判断结束。
+    } // 按键状态变化判断结束。
+} // updateKeyLedState 函数体结束。

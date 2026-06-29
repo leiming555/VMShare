@@ -17,6 +17,7 @@ void MainWindow::initHomePage(QWidget *homePage) // 定义初始化 iPad 主屏�
     QPushButton *settingIcon = new QPushButton(QString::fromUtf8("设置"), homePage); // 创建设置应用图标按钮。
     QPushButton *gameIcon = new QPushButton(QString::fromUtf8("小游戏"), homePage); // 创建小游戏应用图标按钮。
     QPushButton *lockIcon = new QPushButton(QString::fromUtf8("锁屏"), homePage); // 创建桌面锁屏应用图标按钮。
+    ledControlButton = new QPushButton(QString::fromUtf8("LED\n关闭"), homePage); // 创建主屏 LED 手动控制按钮。
     QFrame *dockFrame = new QFrame(homePage); // 创建底部 Dock 区域。
     QHBoxLayout *dockLayout = new QHBoxLayout(dockFrame); // 创建 Dock 水平布局。
     QPushButton *dockStatsButton = new QPushButton(QString::fromUtf8("文件统计"), dockFrame); // 创建 Dock 中的文件统计快捷按钮。
@@ -42,23 +43,27 @@ void MainWindow::initHomePage(QWidget *homePage) // 定义初始化 iPad 主屏�
     settingIcon->setFixedSize(118, 92); // 设置设置图标按钮尺寸。
     gameIcon->setFixedSize(118, 92); // 设置小游戏图标按钮尺寸。
     lockIcon->setFixedSize(118, 92); // 设置锁屏图标按钮尺寸。
+    ledControlButton->setFixedSize(118, 92); // 设置 LED 控制按钮尺寸。
 
     statsIcon->setStyleSheet(QStringLiteral("QPushButton{background:#34c759;color:white;border:0;border-radius:22px;font-size:20px;font-weight:bold;}QPushButton:pressed{background:#30b653;}")); // 设置文件统计图标为纯色圆角图标。
     cameraIcon->setStyleSheet(QStringLiteral("QPushButton{background:#0a84ff;color:white;border:0;border-radius:22px;font-size:20px;font-weight:bold;}QPushButton:pressed{background:#0874df;}")); // 设置相机图标为纯蓝色圆角图标。
     settingIcon->setStyleSheet(QStringLiteral("QPushButton{background:#6b7280;color:white;border:0;border-radius:22px;font-size:20px;font-weight:bold;}QPushButton:pressed{background:#555d6b;}")); // 设置设置图标为纯灰色圆角图标。
     gameIcon->setStyleSheet(QStringLiteral("QPushButton{background:#ff2d55;color:white;border:0;border-radius:22px;font-size:20px;font-weight:bold;}QPushButton:pressed{background:#d92549;}")); // 设置小游戏图标为亮红色圆角图标。
     lockIcon->setStyleSheet(QStringLiteral("QPushButton{background:#111827;color:white;border:0;border-radius:22px;font-size:20px;font-weight:bold;}QPushButton:pressed{background:#374151;}")); // 设置锁屏图标为深色圆角图标。
+    ledControlButton->setStyleSheet(QStringLiteral("QPushButton{background:#f59e0b;color:white;border:0;border-radius:22px;font-size:20px;font-weight:bold;}QPushButton:pressed{background:#d97706;}")); // 设置 LED 控制按钮为橙色圆角图标。
 
     cameraIcon->setEnabled(true); // 启用相机图标。
     settingIcon->setEnabled(true); // 启用设置图标。
     gameIcon->setEnabled(true); // 启用小游戏图标。
     lockIcon->setEnabled(true); // 启用锁屏图标。
+    ledControlButton->setEnabled(true); // 启用 LED 控制按钮。
 
     iconGrid->addWidget(statsIcon, 0, 0, Qt::AlignCenter); // 把文件统计图标放到第一行第一列。
     iconGrid->addWidget(cameraIcon, 0, 1, Qt::AlignCenter); // 把相机图标放到第一行第二列。
     iconGrid->addWidget(settingIcon, 0, 2, Qt::AlignCenter); // 把设置图标放到第一行第三列。
     iconGrid->addWidget(gameIcon, 0, 3, Qt::AlignCenter); // 把小游戏图标放到第一行第四列。
     iconGrid->addWidget(lockIcon, 1, 0, Qt::AlignCenter); // 把锁屏图标放到第二行第一列。
+    iconGrid->addWidget(ledControlButton, 1, 1, Qt::AlignCenter); // 把 LED 控制按钮放到第二行第二列。
 
     // Dock 区域布局和样式
     dockFrame->setObjectName(QStringLiteral("dockFrame")); // 给 Dock 设置对象名。
@@ -101,4 +106,5 @@ void MainWindow::initHomePage(QWidget *homePage) // 定义初始化 iPad 主屏�
     connect(gameIcon, &QPushButton::clicked, this, &MainWindow::showGamePage); // 点击主屏小游戏图标时打开小游戏应用。
     connect(dockGameButton, &QPushButton::clicked, this, &MainWindow::showGamePage); // 点击 Dock 小游戏按钮时打开小游戏应用。
     connect(lockIcon, &QPushButton::clicked, this, &MainWindow::showLockPage); // 点击主屏锁屏图标时进入锁屏页面。
+    connect(ledControlButton, &QPushButton::clicked, this, &MainWindow::toggleLedState); // 点击主屏 LED 控制按钮时切换 LED 开关。
 }
